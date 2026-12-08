@@ -2,6 +2,8 @@
 // Adres tek bir sabitte duruyor; parametre değişirse (ör. base=TRY) sadece burası değişir.
 
 export const KUR_ADRESI = 'https://api.frankfurter.dev/v1/latest?base=GBP';
+// Para birimi adları (ör. USD -> United States Dollar) için ikinci adres
+export const AD_ADRESI = 'https://api.frankfurter.dev/v1/currencies';
 
 // GBP tabanlı güncel kurları internetten canlı çeker.
 // Dönüş: { tarih: '2026-12-04', kurlar: [{ kod: 'USD', kur: 1.27 }, ...] }
@@ -19,4 +21,14 @@ export async function kurlariGetir() {
   const kurlar = Object.entries(veri.rates).map(([kod, kur]) => ({ kod, kur }));
 
   return { tarih: veri.date, kurlar };
+}
+
+// Para birimlerinin adlarını canlı çeker.
+// Dönüş: { USD: 'United States Dollar', EUR: 'Euro', ... }
+export async function birimAdlariniGetir() {
+  const cevap = await fetch(AD_ADRESI);
+  if (!cevap.ok) {
+    throw new Error('Sunucu hatası: ' + cevap.status);
+  }
+  return await cevap.json();
 }
