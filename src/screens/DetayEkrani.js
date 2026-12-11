@@ -3,6 +3,7 @@
 
 import { useLayoutEffect } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useKayitlar } from '../context/KayitContext';
 
 // Tabloda gösterilecek GBP miktarları
 const MIKTARLAR = [1, 10, 100, 1000];
@@ -10,6 +11,18 @@ const MIKTARLAR = [1, 10, 100, 1000];
 export default function DetayEkrani({ route, navigation }) {
   // Liste (ya da Kaydedilenler) ekranından gönderilen parametreler
   const { kod, kur, tarih, ad } = route.params;
+  // Kaydetme işlemleri Context'ten gelir (kaydın kendisi yine route.params'tan)
+  const { kaydet, cikar, kayitliMi } = useKayitlar();
+  const kayitli = kayitliMi(kod);
+
+  // Düğmeye basınca: kayıtlıysa çıkar, değilse kaydet
+  function dugmeyeBasildi() {
+    if (kayitli) {
+      cikar(kod);
+    } else {
+      kaydet({ kod, ad, kur, tarih });
+    }
+  }
 
   // Üst başlıkta para biriminin kodunu gösteriyoruz.
   // useLayoutEffect: başlık ekran çizilmeden önce ayarlansın, "Detay" yazısı bir an görünmesin
@@ -46,9 +59,14 @@ export default function DetayEkrani({ route, navigation }) {
         ))}
       </View>
 
-      {/* Kaydet düğmesinin yeri hazır; işlevi 7. parçada eklenecek */}
-      <Pressable style={stiller.dugme}>
-        <Text style={stiller.dugmeYazi}>Kaydet</Text>
+      {/* Düğmenin yazısı ve rengi kaydın durumuna göre değişir */}
+      <Pressable
+        style={[stiller.dugme, kayitli && stiller.dugmeCikar]}
+        onPress={dugmeyeBasildi}
+      >
+        <Text style={stiller.dugmeYazi}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
       </Pressable>
     </ScrollView>
   );
@@ -84,5 +102,6 @@ const stiller = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
   },
+  dugmeCikar: { backgroundColor: '#b00020' },
   dugmeYazi: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });

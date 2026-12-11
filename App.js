@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ListeEkrani from './src/screens/ListeEkrani';
 import DetayEkrani from './src/screens/DetayEkrani';
 import KaydedilenlerEkrani from './src/screens/KaydedilenlerEkrani';
+import { KayitSaglayici } from './src/context/KayitContext';
 
 const Yigin = createNativeStackNavigator(); // Stack: ekranları üst üste açar
 const Sekme = createBottomTabNavigator(); // Alt sekme çubuğu
@@ -35,13 +36,16 @@ function Sekmeler() {
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Yigin.Navigator>
-        {/* Sekmelerin kendi başlığı olduğu için Stack başlığını gizliyoruz */}
-        <Yigin.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
-        <Yigin.Screen name="Detay" component={DetayEkrani} />
-      </Yigin.Navigator>
-      <StatusBar style="auto" />
-    </NavigationContainer>
+    // KayitSaglayici en dışta: tüm ekranlar kaydedilenlere erişebilsin
+    <KayitSaglayici>
+      <NavigationContainer>
+        <Yigin.Navigator>
+          {/* Sekmelerin kendi başlığı olduğu için Stack başlığını gizliyoruz */}
+          <Yigin.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
+          <Yigin.Screen name="Detay" component={DetayEkrani} />
+        </Yigin.Navigator>
+        <StatusBar style="auto" />
+      </NavigationContainer>
+    </KayitSaglayici>
   );
 }
