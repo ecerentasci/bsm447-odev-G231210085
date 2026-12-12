@@ -4,6 +4,7 @@
 import { useLayoutEffect } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useKayitlar } from '../context/KayitContext';
+import { renkler, bosluk, kose } from '../theme';
 
 // Tabloda gösterilecek GBP miktarları
 const MIKTARLAR = [1, 10, 100, 1000];
@@ -40,8 +41,11 @@ export default function DetayEkrani({ route, navigation }) {
       {/* Ad gelmediyse (adlar isteği başarısızsa) bu satır hiç görünmez */}
       {ad ? <Text style={stiller.ad}>{ad}</Text> : null}
 
-      <Text style={stiller.bilgi}>Kur tarihi: {tarih}</Text>
-      <Text style={stiller.bilgi}>1 {kod} = {tersKur} GBP</Text>
+      {/* Kur tarihi ve ters kur küçük bir bilgi kartında */}
+      <View style={stiller.bilgiKarti}>
+        <Text style={stiller.bilgi}>Kur tarihi: {tarih}</Text>
+        <Text style={stiller.bilgi}>1 {kod} = {tersKur} GBP</Text>
+      </View>
 
       {/* İki sütunlu tablo: solda GBP, sağda karşılığı */}
       <View style={stiller.tablo}>
@@ -52,7 +56,7 @@ export default function DetayEkrani({ route, navigation }) {
         {MIKTARLAR.map((miktar) => (
           <View key={miktar} style={stiller.tabloSatiri}>
             <Text style={stiller.hucre}>{miktar} GBP</Text>
-            <Text style={[stiller.hucre, stiller.sagaYasli]}>
+            <Text style={[stiller.hucre, stiller.sagaYasli, stiller.tutar]}>
               {(miktar * kur).toFixed(2)} {kod}
             </Text>
           </View>
@@ -64,7 +68,7 @@ export default function DetayEkrani({ route, navigation }) {
         style={[stiller.dugme, kayitli && stiller.dugmeCikar]}
         onPress={dugmeyeBasildi}
       >
-        <Text style={stiller.dugmeYazi}>
+        <Text style={[stiller.dugmeYazi, kayitli && stiller.dugmeYaziCikar]}>
           {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
         </Text>
       </Pressable>
@@ -73,35 +77,50 @@ export default function DetayEkrani({ route, navigation }) {
 }
 
 const stiller = StyleSheet.create({
-  kap: { padding: 20, gap: 8 },
-  kod: { fontSize: 32, fontWeight: 'bold' },
-  ad: { fontSize: 18, color: '#555' },
-  bilgi: { fontSize: 14, color: '#555' },
-  tablo: {
-    marginTop: 12,
+  kap: { padding: bosluk.buyuk, gap: bosluk.kucuk },
+  kod: { fontSize: 36, fontWeight: 'bold', color: renkler.metin },
+  ad: { fontSize: 18, color: renkler.ikincilMetin },
+  bilgiKarti: {
+    marginTop: bosluk.kucuk,
+    padding: bosluk.orta,
+    gap: 4,
+    backgroundColor: renkler.kart,
+    borderRadius: kose,
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    overflow: 'hidden',
+    borderColor: renkler.kenar,
+  },
+  bilgi: { fontSize: 14, color: renkler.ikincilMetin },
+  tablo: {
+    marginTop: bosluk.orta,
+    backgroundColor: renkler.kart,
+    borderWidth: 1,
+    borderColor: renkler.kenar,
+    borderRadius: kose,
+    overflow: 'hidden', // köşeler başlık satırında da yuvarlak kalsın
   },
   tabloSatiri: {
     flexDirection: 'row',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 14,
+    paddingHorizontal: bosluk.orta,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: renkler.kenar,
   },
-  tabloBaslik: { backgroundColor: '#f2f2f2' },
-  hucre: { flex: 1, fontSize: 16 },
+  tabloBaslik: { backgroundColor: renkler.kartAcik },
+  hucre: { flex: 1, fontSize: 16, color: renkler.metin },
   sagaYasli: { textAlign: 'right' },
   kalin: { fontWeight: 'bold' },
+  tutar: { color: renkler.altin, fontWeight: 'bold' },
   dugme: {
-    marginTop: 20,
-    backgroundColor: '#333',
-    paddingVertical: 14,
-    borderRadius: 8,
+    marginTop: bosluk.buyuk,
+    backgroundColor: renkler.ana,
+    paddingVertical: bosluk.orta,
+    borderRadius: kose,
+    borderWidth: 1,
+    borderColor: renkler.ana,
     alignItems: 'center',
   },
-  dugmeCikar: { backgroundColor: '#b00020' },
-  dugmeYazi: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  // Kayıtlıyken düğme içi boş, kırmızı çerçeveli olur
+  dugmeCikar: { backgroundColor: 'transparent', borderColor: renkler.tehlike },
+  dugmeYazi: { color: renkler.beyaz, fontSize: 16, fontWeight: 'bold' },
+  dugmeYaziCikar: { color: renkler.tehlike },
 });

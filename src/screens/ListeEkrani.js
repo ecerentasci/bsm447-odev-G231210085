@@ -12,6 +12,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { kurlariGetir, birimAdlariniGetir } from '../api/kurApi';
+import { renkler, bosluk, kose } from '../theme';
 
 export default function ListeEkrani({ navigation }) {
   const [kurlar, setKurlar] = useState([]); // [{ kod, kur }]
@@ -73,12 +74,17 @@ export default function ListeEkrani({ navigation }) {
     const karsilik = miktarGecerli ? (miktar * item.kur).toFixed(2) : '—';
     return (
       <Pressable
-        style={stiller.satir}
+        // pressed: dokunurken kart hafifçe soluklaşır
+        style={({ pressed }) => [stiller.satir, pressed && stiller.basili]}
         onPress={() => navigation.navigate('Detay', { kod: item.kod, kur: item.kur, tarih, ad })}
       >
-        <Text style={stiller.kod} numberOfLines={1}>
-          {ad ? item.kod + ' · ' + ad : item.kod}
-        </Text>
+        <View style={stiller.sol}>
+          <Text style={stiller.kod}>{item.kod}</Text>
+          {/* Ad yoksa bu satır hiç görünmez */}
+          {ad ? (
+            <Text style={stiller.ad} numberOfLines={1}>{ad}</Text>
+          ) : null}
+        </View>
         <View style={stiller.sag}>
           <Text style={stiller.karsilik}>{karsilik}</Text>
           <Text style={stiller.kur}>kur: {item.kur}</Text>
@@ -91,8 +97,8 @@ export default function ListeEkrani({ navigation }) {
   if (yukleniyor) {
     return (
       <View style={stiller.orta}>
-        <ActivityIndicator size="large" />
-        <Text>Kurlar yükleniyor...</Text>
+        <ActivityIndicator size="large" color={renkler.ana} />
+        <Text style={stiller.ikincil}>Kurlar yükleniyor...</Text>
       </View>
     );
   }
@@ -112,8 +118,9 @@ export default function ListeEkrani({ navigation }) {
   return (
     <View style={stiller.kap}>
       <TextInput
-        style={stiller.arama}
+        style={stiller.kutu}
         placeholder="Kod ya da ad ara (ör. usd, euro)"
+        placeholderTextColor={renkler.soluk}
         value={arama}
         onChangeText={setArama}
         autoCapitalize="none"
@@ -121,12 +128,14 @@ export default function ListeEkrani({ navigation }) {
       />
       {/* Miktar kutusu: yazılan değer tüm satırlarda anında çevrilir */}
       <View style={stiller.miktarSatiri}>
+        <Text style={stiller.sterlin}>£</Text>
         <TextInput
-          style={stiller.miktar}
+          style={[stiller.kutu, stiller.miktar]}
           value={miktarYazi}
           onChangeText={setMiktarYazi}
           keyboardType="decimal-pad"
           placeholder="Miktar"
+          placeholderTextColor={renkler.soluk}
         />
         <Text style={stiller.miktarBirim}>GBP</Text>
       </View>
@@ -135,6 +144,8 @@ export default function ListeEkrani({ navigation }) {
         data={suzulmusKurlar}
         keyExtractor={(item) => item.kod} // anahtar: para birimi kodu
         renderItem={satirCiz}
+        contentContainerStyle={stiller.liste}
+        keyboardShouldPersistTaps="handled" // klavye açıkken de satıra dokunulabilsin
         // Arama sonucu boşsa liste boş kalmasın, mesaj göstersin
         ListEmptyComponent={<Text style={stiller.bos}>Sonuç bulunamadı</Text>}
       />
@@ -143,42 +154,67 @@ export default function ListeEkrani({ navigation }) {
 }
 
 const stiller = StyleSheet.create({
-  kap: { flex: 1 },
-  orta: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  arama: {
-    margin: 12,
-    marginBottom: 0,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    fontSize: 16,
-  },
-  miktarSatiri: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 12, marginTop: 8 },
-  miktar: {
+  kap: { flex: 1, backgroundColor: renkler.arkaPlan },
+  orta: {
     flex: 1,
-    padding: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: bosluk.orta,
+    padding: bosluk.buyuk,
+    backgroundColor: renkler.arkaPlan,
+  },
+  ikincil: { color: renkler.ikincilMetin },
+  // Arama ve miktar kutularının ortak görünümü
+  kutu: {
+    marginHorizontal: bosluk.orta,
+    marginTop: bosluk.orta,
+    paddingHorizontal: bosluk.orta,
+    paddingVertical: 12,
+    backgroundColor: renkler.kart,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
+    borderColor: renkler.kenar,
+    borderRadius: kose,
+    color: renkler.metin,
     fontSize: 16,
   },
-  miktarBirim: { marginLeft: 8, fontSize: 16, fontWeight: 'bold' },
-  bilgi: { padding: 12, fontSize: 14, color: '#555' },
-  bos: { textAlign: 'center', marginTop: 32, color: '#888', fontSize: 16 },
+  miktarSatiri: { flexDirection: 'row', alignItems: 'center', marginTop: bosluk.orta },
+  sterlin: { marginLeft: bosluk.orta, fontSize: 24, fontWeight: 'bold', color: renkler.altin },
+  miktar: { flex: 1, marginTop: 0, marginHorizontal: bosluk.kucuk },
+  miktarBirim: { marginRight: bosluk.orta, fontSize: 16, fontWeight: 'bold', color: renkler.ikincilMetin },
+  bilgi: {
+    marginHorizontal: bosluk.orta,
+    marginVertical: 12,
+    fontSize: 13,
+    color: renkler.ikincilMetin,
+  },
+  liste: { paddingHorizontal: bosluk.orta, paddingBottom: bosluk.orta },
+  bos: { textAlign: 'center', marginTop: 32, color: renkler.ikincilMetin, fontSize: 16 },
+  // Her satır yuvarlak köşeli bir kart
   satir: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    paddingHorizontal: bosluk.orta,
+    marginBottom: bosluk.kucuk,
+    backgroundColor: renkler.kart,
+    borderWidth: 1,
+    borderColor: renkler.kenar,
+    borderRadius: kose,
   },
-  kod: { flex: 1, fontSize: 16, fontWeight: 'bold', marginRight: 8 },
+  basili: { opacity: 0.7 },
+  sol: { flex: 1, marginRight: bosluk.kucuk },
+  kod: { fontSize: 17, fontWeight: 'bold', color: renkler.metin },
+  ad: { marginTop: 2, fontSize: 13, color: renkler.ikincilMetin },
   sag: { alignItems: 'flex-end' },
-  karsilik: { fontSize: 16, fontWeight: 'bold' },
-  kur: { fontSize: 12, color: '#888' },
-  hataYazi: { color: '#b00020', textAlign: 'center' },
-  dugme: { backgroundColor: '#333', paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8 },
-  dugmeYazi: { color: '#fff', fontWeight: 'bold' },
+  karsilik: { fontSize: 17, fontWeight: 'bold', color: renkler.altin },
+  kur: { marginTop: 2, fontSize: 12, color: renkler.soluk },
+  hataYazi: { color: renkler.tehlike, textAlign: 'center', fontSize: 16 },
+  dugme: {
+    backgroundColor: renkler.ana,
+    paddingVertical: 12,
+    paddingHorizontal: bosluk.buyuk,
+    borderRadius: kose,
+  },
+  dugmeYazi: { color: renkler.beyaz, fontWeight: 'bold', fontSize: 16 },
 });
