@@ -3,6 +3,7 @@
 
 import { useLayoutEffect } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKayitlar } from '../context/KayitContext';
 import { renkler, bosluk, kose } from '../theme';
 
@@ -15,6 +16,8 @@ export default function DetayEkrani({ route, navigation }) {
   // Kaydetme işlemleri Context'ten gelir (kaydın kendisi yine route.params'tan)
   const { kaydet, cikar, kayitliMi } = useKayitlar();
   const kayitli = kayitliMi(kod);
+  // Alt güvenli alan: iPhone'un alt çizgisi düğmenin üstüne binmesin
+  const kenarlar = useSafeAreaInsets();
 
   // Düğmeye basınca: kayıtlıysa çıkar, değilse kaydet
   function dugmeyeBasildi() {
@@ -36,7 +39,9 @@ export default function DetayEkrani({ route, navigation }) {
   const tersKur = (1 / kur).toFixed(4);
 
   return (
-    <ScrollView contentContainerStyle={stiller.kap}>
+    <ScrollView
+      contentContainerStyle={[stiller.kap, { paddingBottom: bosluk.buyuk + kenarlar.bottom }]}
+    >
       <Text style={stiller.kod}>{kod}</Text>
       {/* Ad gelmediyse (adlar isteği başarısızsa) bu satır hiç görünmez */}
       {ad ? <Text style={stiller.ad}>{ad}</Text> : null}

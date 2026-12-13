@@ -7,6 +7,7 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ListeEkrani from './src/screens/ListeEkrani';
 import DetayEkrani from './src/screens/DetayEkrani';
@@ -63,17 +64,20 @@ function Sekmeler() {
 
 export default function App() {
   return (
-    // KayitSaglayici en dışta: tüm ekranlar kaydedilenlere erişebilsin
-    <KayitSaglayici>
-      <NavigationContainer theme={navTemasi}>
-        <Yigin.Navigator>
-          {/* Sekmelerin kendi başlığı olduğu için Stack başlığını gizliyoruz */}
-          <Yigin.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
-          <Yigin.Screen name="Detay" component={DetayEkrani} />
-        </Yigin.Navigator>
-        {/* Koyu zeminde durum çubuğu yazıları açık renk */}
-        <StatusBar style="light" />
-      </NavigationContainer>
-    </KayitSaglayici>
+    // SafeAreaProvider: çentik/Dynamic Island ve alt çizgi ölçülerini ekranlara sağlar
+    // KayitSaglayici: tüm ekranlar kaydedilenlere erişebilsin
+    <SafeAreaProvider>
+      <KayitSaglayici>
+        <NavigationContainer theme={navTemasi}>
+          <Yigin.Navigator>
+            {/* Sekmelerin kendi başlığı olduğu için Stack başlığını gizliyoruz */}
+            <Yigin.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
+            <Yigin.Screen name="Detay" component={DetayEkrani} />
+          </Yigin.Navigator>
+          {/* Koyu zeminde durum çubuğu yazıları açık renk */}
+          <StatusBar style="light" />
+        </NavigationContainer>
+      </KayitSaglayici>
+    </SafeAreaProvider>
   );
 }

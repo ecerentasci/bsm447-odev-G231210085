@@ -8,6 +8,7 @@ import {
   FlatList,
   Pressable,
   TextInput,
+  Keyboard,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
@@ -76,7 +77,10 @@ export default function ListeEkrani({ navigation }) {
       <Pressable
         // pressed: dokunurken kart hafifçe soluklaşır
         style={({ pressed }) => [stiller.satir, pressed && stiller.basili]}
-        onPress={() => navigation.navigate('Detay', { kod: item.kod, kur: item.kur, tarih, ad })}
+        onPress={() => {
+          Keyboard.dismiss(); // iPhone'da decimal-pad klavyesinin "Bitti" tuşu yok; elle kapatıyoruz
+          navigation.navigate('Detay', { kod: item.kod, kur: item.kur, tarih, ad });
+        }}
       >
         <View style={stiller.sol}>
           <Text style={stiller.kod}>{item.kod}</Text>
@@ -146,6 +150,7 @@ export default function ListeEkrani({ navigation }) {
         renderItem={satirCiz}
         contentContainerStyle={stiller.liste}
         keyboardShouldPersistTaps="handled" // klavye açıkken de satıra dokunulabilsin
+        keyboardDismissMode="on-drag" // liste kaydırılınca klavye kapansın
         // Arama sonucu boşsa liste boş kalmasın, mesaj göstersin
         ListEmptyComponent={<Text style={stiller.bos}>Sonuç bulunamadı</Text>}
       />
