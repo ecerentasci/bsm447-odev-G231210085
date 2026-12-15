@@ -8,7 +8,9 @@ export const AD_ADRESI = 'https://api.frankfurter.dev/v1/currencies';
 // GBP tabanlı güncel kurları internetten canlı çeker.
 // Dönüş: { tarih: '2026-12-04', kurlar: [{ kod: 'USD', kur: 1.27 }, ...] }
 export async function kurlariGetir() {
-  const cevap = await fetch(KUR_ADRESI);
+  // no-cache: telefon eski cevabı önbellekten vermesin, kurlar her seferinde canlı gelsin
+  // (internet yoksa önbellekteki eski kur yerine hata ekranı görünür)
+  const cevap = await fetch(KUR_ADRESI, { headers: { 'Cache-Control': 'no-cache' } });
 
   // Sunucu hata kodu döndürürse (404, 500 ...) bunu hata olarak fırlatıyoruz
   if (!cevap.ok) {

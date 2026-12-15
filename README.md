@@ -35,9 +35,11 @@ Navigasyon: kök **Stack** → **Sekmeler** (Bottom Tab: Kurlar, Kaydedilenler) 
 ## APK
 - **İndir:** [SterlinCevir.apk](https://github.com/ecerentasci/bsm447-odev-G231210085/releases/latest/download/SterlinCevir.apk)
 - `eas build -p android --profile preview` ile üretildi (`eas.json` → `preview` → `"buildType": "apk"`).
+- Android emülatöründe (Pixel 8, Android 15) kurulup denendi: liste, arama, miktar, detay, kaydet/çıkar, rozet, kapatıp açınca kalıcılık, internet yokken hata + "Tekrar dene".
 
 ## Ekran Kaydı
-- **İzle (≤ 1 dk):** _bağlantı eklenecek_
+- **İzle (50 sn):** [ekran_kaydi.mp4](https://github.com/ecerentasci/bsm447-odev-G231210085/releases/latest/download/ekran_kaydi.mp4)
+- Akış: Liste → miktar 100 → arama → Detay → Kaydet → sekme rozetinin artışı → Kaydedilenler → aynı Detay ekranı
 
 ## Çalıştırma
 ```bash

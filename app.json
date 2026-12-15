@@ -33,6 +33,12 @@
           "backgroundColor": "#14101F"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0b708b41-5c32-4913-ab4c-58817bd19d62"
+      }
+    },
+    "owner": "ecerentasci"
   }
 }
